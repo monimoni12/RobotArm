@@ -5,9 +5,9 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 
-#include "shader_m.h"
-#include "camera.h"
-#include "model.h"
+#include <robotarm/shader_m.h>
+#include <robotarm/camera.h>
+#include <robotarm/model.h>
 
 #include <iostream>
 
@@ -59,7 +59,7 @@ Shader* FloorShader;
 
 // ObjectModel
 Model* ourObjectModel;
-const char* ourObjectPath = "./teapot.obj";
+const char* ourObjectPath = "./assets/teapot.obj";
 // translate it so it's at the center of the scene
 // it's a bit too big for our scene, so scale it down
 glm::mat4 objectXform = glm::scale(glm::translate(glm::mat4(1.0f), glm::vec3(0.5f, 0.0f, 0.0f)), glm::vec3(0.08f, 0.08f, 0.08f));
@@ -203,13 +203,13 @@ void initGL(GLFWwindow** window)
 
 void setupShader()
 {
-	PhongShader = new Shader("model_loading.vs", "model_loading.fs");
+	PhongShader = new Shader("shaders/model_loading.vs", "shaders/model_loading.fs");
 	PhongShader->use();
 
 	// Light attributes
 	PhongShader->setVec3("lightColor", lightColor);
 
-	FloorShader = new Shader("advanced_lighting.vs", "advanced_lighting.fs");
+	FloorShader = new Shader("shaders/advanced_lighting.vs", "shaders/advanced_lighting.fs");
 	FloorShader->use();
 	FloorShader->setVec3("lightColor", lightColor);
 }
@@ -641,7 +641,7 @@ Plane::Plane()
 
 	glBindVertexArray(0);
 
-	floorTexture = loadTexture("./wood.png");
+	floorTexture = loadTexture("./assets/wood.png");
 	FloorShader->use();
 	FloorShader->setInt("texture1", floorTexture);
 

@@ -47,9 +47,7 @@ set(APP_SOURCES
 )
 
 # Add GLAD implementation if present (only one of these paths should exist)
-if(EXISTS "${CMAKE_SOURCE_DIR}/includes/glad/src/glad.c")
-  list(APPEND APP_SOURCES includes/glad/src/glad.c)
-elseif(EXISTS "${CMAKE_SOURCE_DIR}/src/glad.c")
+if(EXISTS "${CMAKE_SOURCE_DIR}/src/glad.c")
   list(APPEND APP_SOURCES src/glad.c)
 endif()
 
@@ -74,13 +72,23 @@ set_target_properties(RobotArm PROPERTIES
 
 # Post-build: copy shaders/assets/DLLs next to the executable
 file(GLOB RUNTIME_DLLS "${CMAKE_SOURCE_DIR}/dlls/*.dll")
-add_custom_command(TARGET RobotArm POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/assets"
-  COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/shaders"
-  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets"  "$<TARGET_FILE_DIR:RobotArm>/assets"
-  COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:RobotArm>/shaders"
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${RUNTIME_DLLS} "$<TARGET_FILE_DIR:RobotArm>"
-)
+if(RUNTIME_DLLS)
+  add_custom_command(TARGET RobotArm POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/assets"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/shaders"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets"  "$<TARGET_FILE_DIR:RobotArm>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:RobotArm>/shaders"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${RUNTIME_DLLS} "$<TARGET_FILE_DIR:RobotArm>"
+    COMMAND_EXPAND_LISTS                 # ← 리스트(여러 DLL)를 안전하게 펼치기
+  )
+else()
+  add_custom_command(TARGET RobotArm POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/assets"
+    COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:RobotArm>/shaders"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/assets"  "$<TARGET_FILE_DIR:RobotArm>/assets"
+    COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_SOURCE_DIR}/shaders" "$<TARGET_FILE_DIR:RobotArm>/shaders"
+  )
+endif()
 
 # MSVC: parallel build and C++17
 if(MSVC)
