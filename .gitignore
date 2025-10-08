@@ -1,0 +1,27 @@
+# Ignore build-related folders
+bin/
+build/
+out/
+x64/
+Debug/
+Release/
+
+# Ignore Visual Studio cache and settings
+.vs/
+*.vcxproj.user
+*.suo
+*.user
+*.opendb
+*.db
+*.VC.db
+*.VC.opendb
+
+# Ignore executables and temporary files
+*.exe
+*.obj
+*.pdb
+*.log
+
+# Ignore system files
+Thumbs.db
+.DS_Store
